@@ -5,10 +5,19 @@ Cliente PHP para consultar NIT de Guatemala en Laravel 12 y 13. Se instala en el
 ## Instalación en Laravel
 
 ```sh
-composer require l2ernestoo/nitgt-client
+composer require l2ernestoo/nitgt-client:^1.1
+php artisan nitgt:install
 ```
 
-El proveedor de Laravel se registra mediante autodiscovery. Configurá el entorno de la aplicación y actualizá su caché de configuración si corresponde. No agregués el secreto a variables VITE ni al navegador.
+Pedile al administrador una clave exclusiva para el proyecto y ambiente. El administrador la emite desde [Claves API](https://nit.macawsa.com/admin/claves) con **Nueva clave** y la copia en ese momento. El panel es privado y no hay registro público. Las aplicaciones solo necesitan su propia clave de consulta.
+
+El proveedor se registra automáticamente en Laravel. Desde la versión 1.1, `php artisan nitgt:install` solicita la clave con entrada oculta y la verifica mediante `GET https://nit.macawsa.com/api/v1/token`. Esto actualiza el último uso sin consultar NIT. Si es válida, muestra aplicación y ambiente, configura la URL y el token en el archivo de entorno existente del proyecto y agrega el tiempo de espera si falta. Ante errores de verificación no modifica el archivo. Si la configuración está en caché, ejecutá `php artisan config:cache`.
+
+Para automatizar, conectá la salida de tu gestor de secretos a la entrada estándar de `php artisan nitgt:install --token-stdin --no-interaction`. Para reemplazar una clave existente de forma no interactiva agregá `--force`. Comprobá la nueva antes de revocar la anterior. Evitá poner la clave en argumentos, chats, logs, código, variables VITE o en el navegador.
+
+## Configuración manual
+
+Para entornos gestionados, o sin archivo de entorno local escribible, configurá directamente estas tres variables en tu servidor.
 
 ```dotenv
 NITGT_URL=https://nit.macawsa.com

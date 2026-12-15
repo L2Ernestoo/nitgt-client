@@ -20,6 +20,10 @@ final class NitServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([InstallCommand::class]);
+        }
+
         $this->publishes([__DIR__.'/../config/nitgt.php' => config_path('nitgt.php')], 'nitgt-config');
     }
 }
