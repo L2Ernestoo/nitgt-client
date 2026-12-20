@@ -62,6 +62,21 @@ final class InstallCommandTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_installs_a_production_key_without_a_numeric_id_and_keeps_it_private(): void
+    {
+        $key = 'nitgt_live_'.str_repeat('Ab12', 16);
+        Http::fake([self::ENDPOINT => Http::response([
+            'success' => true,
+            'data' => ['application' => 'tienda', 'environment' => 'production', 'expires_at' => null],
+        ])]);
+
+        $this->artisan('nitgt:install')->expectsQuestion('Clave API de NitGT', $key)
+            ->doesntExpectOutputToContain($key)->expectsOutputToContain('tienda · PRODUCCIÓN')->assertSuccessful();
+
+        Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization', 'Bearer '.$key));
+        $this->assertStringContainsString('NITGT_TOKEN="'.$key.'"', file_get_contents($this->path));
+    }
+
     public function test_rotates_once_and_keeps_timeout_and_unrelated_values(): void
     {
         file_put_contents($this->path, "NITGT_TIMEOUT=21\nexport NITGT_TOKEN = \"old\"\nNITGT_URL=http://localhost\nOTHER=42");

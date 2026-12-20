@@ -43,6 +43,21 @@ final class NitClientTest extends TestCase
         Http::assertSent(fn (Request $r) => $r->method() === 'POST' && $r->data() === ['nit' => '6K']);
     }
 
+    public function test_lookup_sends_the_configured_production_key_unchanged(): void
+    {
+        $key = 'nitgt_live_'.str_repeat('Ab12', 16);
+        config(['nitgt.token' => $key]);
+        Http::fake(['https://nit.example.org/api/v1/nit/lookup' => Http::response([
+            'success' => true,
+            'data' => ['nit' => '19', 'name' => 'Ejemplo', 'verified_at' => '2026-01-01T12:30:00Z'],
+        ])]);
+
+        $result = Nit::lookup('19');
+
+        $this->assertSame('Ejemplo', $result->name);
+        Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization', 'Bearer '.$key));
+    }
+
     public function test_local_validation_and_cf_never_leave_the_app(): void
     {
         Http::fake();
